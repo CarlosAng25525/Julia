@@ -1,0 +1,95 @@
+# =========================
+# Definición de estructura (OOP ligero)
+# =========================
+struct Tarea
+    id::Int
+    descripcion::String
+    completada::Bool
+    prioridad::Int  # 1 = alta, 3 = baja
+end
+
+# =========================
+# Funciones (estilo funcional)
+# =========================
+
+# Crear tarea
+crear_tarea(id, desc, prioridad) = Tarea(id, desc, false, prioridad)
+
+# Marcar como completada (retorna nueva tarea, estilo inmutable)
+function completar(t::Tarea)
+    return Tarea(t.id, t.descripcion, true, t.prioridad)
+end
+
+# =========================
+# Múltiple dispatch
+# =========================
+
+# Mostrar tarea (forma básica)
+function mostrar(t::Tarea)
+    estado = t.completada ? "✔" : "✘"
+    println("[$estado] ($(t.id)) $(t.descripcion) | Prioridad: $(t.prioridad)")
+end
+
+# Sobrecarga: mostrar lista de tareas
+function mostrar(tareas::Vector{Tarea})
+    for t in tareas
+        mostrar(t)
+    end
+end
+
+# =========================
+# Control de flujo
+# =========================
+
+# Filtrar tareas pendientes
+function pendientes(tareas)
+    return filter(t -> !t.completada, tareas)
+end
+
+# Filtrar por prioridad
+function por_prioridad(tareas, nivel)
+    return filter(t -> t.prioridad == nivel, tareas)
+end
+
+# Contar tareas completadas
+function contar_completadas(tareas)
+    contador = 0
+    for t in tareas
+        if t.completada
+            contador += 1
+        end
+    end
+    return contador
+end
+
+# =========================
+# Programa principal
+# =========================
+
+function main()
+    tareas = [
+        crear_tarea(1, "Aprender Julia", 1),
+        crear_tarea(2, "Hacer ejercicio", 2),
+        crear_tarea(3, "Leer un libro", 3)
+    ]
+
+    println("=== Todas las tareas ===")
+    mostrar(tareas)
+
+    # Completar una tarea
+    tareas[1] = completar(tareas[1])
+
+    println("\n=== Después de completar una tarea ===")
+    mostrar(tareas)
+
+    println("\n=== Tareas pendientes ===")
+    mostrar(pendientes(tareas))
+
+    println("\n=== Tareas de alta prioridad ===")
+    mostrar(por_prioridad(tareas, 1))
+
+    println("\nTotal completadas: ", contar_completadas(tareas))
+end
+
+# Ejecutar
+main()
